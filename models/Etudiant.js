@@ -55,7 +55,7 @@ function rechercher(options) {
   const tri = colonnesAutorisees.includes(options.tri) ? options.tri : "id";
   const ordre = options.ordre === "desc" ? "DESC" : "ASC";
 
-  const page = Math.max(1, Number(options.page) || 1); // ✅ bornée
+  const page = Math.max(1, Number(options.page) || 1);
   const limite = Math.min(Math.max(Number(options.limite) || 10, 1), 50);
   const offset = (page - 1) * limite;
 
