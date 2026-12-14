@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const verifierCleApi = require("../middlewares/cleApi");
 const c = require("../controllers/etudiantsControllers");
 const notes = require("../controllers/notesControllers");
 const db = require("../db");
@@ -8,7 +9,7 @@ router.get("/", c.tous);
 router.get("/:id", c.parId);
 router.post("/", c.creer);
 router.put("/:id", c.modifier);
-router.delete("/:id", c.supprimer);
+router.delete("/:id", verifierCleApi, c.supprimer);
 router.get("/:id/notes", notes.parEtudiant);
 router.get("/:id/moyenne", notes.moyenne);
 // Inscrire un étudiant à un cours

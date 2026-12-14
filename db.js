@@ -37,5 +37,12 @@ db.exec(`
  FOREIGN KEY (etudiant_id, cours_id)
  REFERENCES inscriptions(etudiant_id, cours_id)
  );
+ CREATE TABLE IF NOT EXISTS utilisateurs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nom TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  mot_de_passe_hash TEXT NOT NULL,
+  date_creation TEXT DEFAULT CURRENT_TIMESTAMP
+);
 `);
 module.exports = db;

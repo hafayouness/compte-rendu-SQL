@@ -3,6 +3,7 @@ process.env.DB_FICHIER = ":memory:";
 const { test, before, beforeEach, after } = require("node:test");
 const assert = require("node:assert/strict");
 const request = require("supertest");
+const config = require("../config");
 
 const app = require("../app");
 const db = require("../db");
@@ -126,15 +127,30 @@ test("GET /etudiants/recherche borne page à 1", async () => {
   assert.equal(res.status, 200);
   assert.equal(res.body.page, 1);
 });
-
 test("DELETE /etudiants/:id refuse si inscriptions (409)", async () => {
   const e = await creerEtudiant();
   const c = await creerCours();
+
   await inscrire(e.id, c.id);
 
-  const res = await request(app).delete(`/etudiants/${e.id}`);
+  const res = await request(app)
+    .delete(`/etudiants/${e.id}`)
+    .set("x-api-key", config.cleApi);
+
   assert.equal(res.status, 409);
 });
+
+// test("DELETE /etudiants/:id refuse si inscriptions (409)", async () => {
+//   const e = await creerEtudiant();
+//   const c = await creerCours();
+//   await inscrire(e.id, c.id);
+
+//   const res = await request(app)
+//     .delete(`/etudiants/${e.id}`)
+//     .set("x-api-key", config.cleApi);
+
+//   assert.equal(res.status, 409);
+// });
 
 // =====================================================================
 // COURS
