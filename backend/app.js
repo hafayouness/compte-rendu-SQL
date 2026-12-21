@@ -42,11 +42,11 @@ app.get("/", (req, res) => {
   res.status(200).json({ message: "Bienvenue sur mon serveur Express !" });
 });
 
-app.use("/etudiants", etudiantsRoutes);
-app.use("/cours", coursRoutes);
-app.use("/notes", notesRoutes);
-app.use("/utilisateurs", utilisateursRoutes);
-app.use("/utilisateurs", utilisateursRoutes);
+app.use("/api/etudiants", etudiantsRoutes);
+app.use("/api/cours", coursRoutes);
+app.use("/api/notes", notesRoutes);
+app.use("/api/utilisateurs", utilisateursRoutes);
+app.use("/api/utilisateurs", utilisateursRoutes);
 app.use((req, res) => {
   res.status(404).json({ erreur: "Route introuvable" });
 });

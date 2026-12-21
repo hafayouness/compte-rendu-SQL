@@ -24,7 +24,7 @@ after(() => db.close());
 // ---------- Helpers ----------
 async function creerEtudiant(payload = {}) {
   const res = await request(app)
-    .post("/etudiants")
+    .post("/api/etudiants")
     .send({
       nom: "Alice",
       email: "alice@test.com",
@@ -36,7 +36,7 @@ async function creerEtudiant(payload = {}) {
 
 async function creerCours(payload = {}) {
   const res = await request(app)
-    .post("/cours")
+    .post("/api/cours")
     .send({
       titre: "Maths",
       enseignant: "M. Salma",
@@ -48,13 +48,13 @@ async function creerCours(payload = {}) {
 
 async function inscrire(etudiantId, coursId) {
   return request(app)
-    .post(`/etudiants/${etudiantId}/cours`)
+    .post(`/api/etudiants/${etudiantId}/cours`)
     .send({ cours_id: coursId });
 }
 
 async function noter(etudiantId, coursId, valeur) {
   return request(app)
-    .post("/notes")
+    .post("/api/notes")
     .send({ etudiant_id: etudiantId, cours_id: coursId, valeur });
 }
 
@@ -62,13 +62,13 @@ async function noter(etudiantId, coursId, valeur) {
 // TESTS DE BASE (tes tests existants, adaptés)
 // =====================================================================
 test("GET /etudiants renvoie un tableau vide", async () => {
-  const res = await request(app).get("/etudiants");
+  const res = await request(app).get("/api/etudiants");
   assert.equal(res.status, 200);
   assert.deepEqual(res.body, []);
 });
 
 test("POST /etudiants crée un étudiant", async () => {
-  const res = await request(app).post("/etudiants").send({
+  const res = await request(app).post("/api/etudiants").send({
     nom: "Salma",
     email: "salma@test.com",
     filiere: "Informatique",
@@ -80,14 +80,14 @@ test("POST /etudiants crée un étudiant", async () => {
 
 test("POST /etudiants sans nom renvoie 400", async () => {
   const res = await request(app)
-    .post("/etudiants")
+    .post("/api/etudiants")
     .send({ email: "test@test.com" });
   assert.equal(res.status, 400);
 });
 
 test("POST /etudiants avec email invalide renvoie 400", async () => {
   const res = await request(app)
-    .post("/etudiants")
+    .post("/api/etudiants")
     .send({ nom: "Ahmed", email: "email-invalide" });
   assert.equal(res.status, 400);
 });
@@ -95,35 +95,38 @@ test("POST /etudiants avec email invalide renvoie 400", async () => {
 test("POST /etudiants avec email déjà utilisé renvoie 409", async () => {
   await creerEtudiant({ email: "dup@test.com" });
   const res = await request(app)
-    .post("/etudiants")
+    .post("/api/etudiants")
     .send({ nom: "X", email: "dup@test.com" });
   assert.equal(res.status, 409);
 });
 
 test("GET /etudiants/999999 renvoie 404", async () => {
-  const res = await request(app).get("/etudiants/999999");
+  const res = await request(app).get("/api/etudiants/999999");
   assert.equal(res.status, 404);
 });
 
 test("GET /etudiants/abc renvoie 400", async () => {
-  const res = await request(app).get("/etudiants/abc");
+  const res = await request(app).get("/api/etudiants/abc");
   assert.equal(res.status, 400);
 });
 
 test("GET adresse inconnue renvoie 404", async () => {
-  const res = await request(app).get("/adresse-inconnue");
+  const res = await request(app).get("/api/adresse-inconnue");
   assert.equal(res.status, 404);
   assert.equal(res.body.erreur, "Route introuvable");
 });
 
 test("GET / renvoie le message de bienvenue", async () => {
   const res = await request(app).get("/");
+
   assert.equal(res.status, 200);
   assert.match(res.body.message, /Bienvenue/);
 });
 
 test("GET /etudiants/recherche borne page à 1", async () => {
-  const res = await request(app).get("/etudiants/recherche?page=-5&limite=10");
+  const res = await request(app).get(
+    "/api/etudiants/recherche?page=-5&limite=10",
+  );
   assert.equal(res.status, 200);
   assert.equal(res.body.page, 1);
 });
@@ -134,7 +137,7 @@ test("DELETE /etudiants/:id refuse si inscriptions (409)", async () => {
   await inscrire(e.id, c.id);
 
   const res = await request(app)
-    .delete(`/etudiants/${e.id}`)
+    .delete(`/api/etudiants/${e.id}`)
     .set("x-api-key", config.cleApi);
 
   assert.equal(res.status, 409);
@@ -157,14 +160,14 @@ test("DELETE /etudiants/:id refuse si inscriptions (409)", async () => {
 // =====================================================================
 test("POST /cours crée un cours", async () => {
   const res = await request(app)
-    .post("/cours")
+    .post("/api/cours")
     .send({ titre: "Physique", enseignant: "M. X", volume_horaire: 20 });
   assert.equal(res.status, 201);
   assert.equal(res.body.titre, "Physique");
 });
 
 test("POST /cours sans titre renvoie 400", async () => {
-  const res = await request(app).post("/cours").send({});
+  const res = await request(app).post("/api/cours").send({});
   assert.equal(res.status, 400);
 });
 
@@ -175,13 +178,13 @@ test("GET /cours/:id/etudiants liste les inscrits", async () => {
   await inscrire(e1.id, c.id);
   await inscrire(e2.id, c.id);
 
-  const res = await request(app).get(`/cours/${c.id}/etudiants`);
+  const res = await request(app).get(`/api/cours/${c.id}/etudiants`);
   assert.equal(res.status, 200);
   assert.equal(res.body.length, 2);
 });
 
 test("GET /cours/9999/etudiants renvoie 404", async () => {
-  const res = await request(app).get("/cours/9999/etudiants");
+  const res = await request(app).get("/api/cours/9999/etudiants");
   assert.equal(res.status, 404);
 });
 
@@ -190,14 +193,14 @@ test("DELETE /cours/:id refuse si inscriptions (409)", async () => {
   const c = await creerCours();
   await inscrire(e.id, c.id);
 
-  const res = await request(app).delete(`/cours/${c.id}`);
+  const res = await request(app).delete(`/api/cours/${c.id}`);
   assert.equal(res.status, 409);
 });
 
 // =====================================================================
 // INSCRIPTIONS
 // =====================================================================
-test("POST /etudiants/:id/cours inscrit", async () => {
+test("POST /api/etudiants/:id/cours inscrit", async () => {
   const e = await creerEtudiant();
   const c = await creerCours();
   const res = await inscrire(e.id, c.id);
@@ -206,7 +209,7 @@ test("POST /etudiants/:id/cours inscrit", async () => {
   assert.equal(res.body.cours_id, c.id);
 });
 
-test("POST /etudiants/:id/cours doublon renvoie 409", async () => {
+test("POST /api/etudiants/:id/cours doublon renvoie 409", async () => {
   const e = await creerEtudiant();
   const c = await creerCours();
   await inscrire(e.id, c.id);
@@ -214,10 +217,10 @@ test("POST /etudiants/:id/cours doublon renvoie 409", async () => {
   assert.equal(res.status, 409);
 });
 
-test("DELETE /etudiants/:id/cours/:coursId sans inscription renvoie 404", async () => {
+test("DELETE /api/etudiants/:id/cours/:coursId sans inscription renvoie 404", async () => {
   const e = await creerEtudiant();
   const c = await creerCours();
-  const res = await request(app).delete(`/etudiants/${e.id}/cours/${c.id}`);
+  const res = await request(app).delete(`/api/etudiants/${e.id}/cours/${c.id}`);
   assert.equal(res.status, 404);
 });
 
@@ -259,14 +262,14 @@ test("POST /notes étudiant inconnu renvoie 404", async () => {
   assert.equal(res.status, 404);
 });
 
-test("POST /notes sans inscription renvoie 400 (FK composite)", async () => {
+test("POST /api/notes sans inscription renvoie 400 (FK composite)", async () => {
   const e = await creerEtudiant();
   const c = await creerCours();
   const res = await noter(e.id, c.id, 10);
   assert.equal(res.status, 400);
 });
 
-test("POST /notes doublon renvoie 409", async () => {
+test("POST /api/notes doublon renvoie 409", async () => {
   const e = await creerEtudiant();
   const c = await creerCours();
   await inscrire(e.id, c.id);
@@ -275,54 +278,54 @@ test("POST /notes doublon renvoie 409", async () => {
   assert.equal(res.status, 409);
 });
 
-test("PUT /notes/:id modifie la valeur", async () => {
+test("PUT /api/notes/:id modifie la valeur", async () => {
   const e = await creerEtudiant();
   const c = await creerCours();
   await inscrire(e.id, c.id);
   const n = (await noter(e.id, c.id, 10)).body;
 
-  const res = await request(app).put(`/notes/${n.id}`).send({ valeur: 18 });
+  const res = await request(app).put(`/api/notes/${n.id}`).send({ valeur: 18 });
   assert.equal(res.status, 200);
   assert.equal(res.body.valeur, 18);
 });
 
-test("DELETE /notes/:id supprime", async () => {
+test("DELETE /api/notes/:id supprime", async () => {
   const e = await creerEtudiant();
   const c = await creerCours();
   await inscrire(e.id, c.id);
   const n = (await noter(e.id, c.id, 10)).body;
 
-  const del = await request(app).delete(`/notes/${n.id}`);
+  const del = await request(app).delete(`/api/notes/${n.id}`);
   assert.equal(del.status, 204);
 
-  const get = await request(app).get(`/etudiants/${e.id}/notes`);
+  const get = await request(app).get(`/api/etudiants/${e.id}/notes`);
   assert.equal(get.body.length, 0);
 });
 
-test("GET /etudiants/:id/notes retourne les notes", async () => {
+test("GET /api/etudiants/:id/notes retourne les notes", async () => {
   const e = await creerEtudiant();
   const c = await creerCours();
   await inscrire(e.id, c.id);
   await noter(e.id, c.id, 14);
 
-  const res = await request(app).get(`/etudiants/${e.id}/notes`);
+  const res = await request(app).get(`/api/etudiants/${e.id}/notes`);
   assert.equal(res.status, 200);
   assert.equal(res.body.length, 1);
   assert.equal(res.body[0].valeur, 14);
 });
 
-test("GET /cours/:id/notes retourne les notes du cours", async () => {
+test("GET /api/cours/:id/notes retourne les notes du cours", async () => {
   const e = await creerEtudiant();
   const c = await creerCours();
   await inscrire(e.id, c.id);
   await noter(e.id, c.id, 9);
 
-  const res = await request(app).get(`/cours/${c.id}/notes`);
+  const res = await request(app).get(`/api/cours/${c.id}/notes`);
   assert.equal(res.status, 200);
   assert.equal(res.body[0].valeur, 9);
 });
 
-test("GET /cours/:id/statistiques calcule nombre/moyenne/min/max", async () => {
+test("GET /api/cours/:id/statistiques calcule nombre/moyenne/min/max", async () => {
   const c = await creerCours();
   const e1 = await creerEtudiant({ email: "s1@test.com" });
   const e2 = await creerEtudiant({ email: "s2@test.com" });
@@ -334,7 +337,7 @@ test("GET /cours/:id/statistiques calcule nombre/moyenne/min/max", async () => {
   await noter(e2.id, c.id, 12);
   await noter(e3.id, c.id, 16);
 
-  const res = await request(app).get(`/cours/${c.id}/statistiques`);
+  const res = await request(app).get(`/api/cours/${c.id}/statistiques`);
   assert.equal(res.status, 200);
   assert.deepEqual(res.body, {
     cours_id: c.id,
@@ -345,7 +348,7 @@ test("GET /cours/:id/statistiques calcule nombre/moyenne/min/max", async () => {
   });
 });
 
-test("GET /etudiants/:id/moyenne calcule la moyenne", async () => {
+test("GET /api/etudiants/:id/moyenne calcule la moyenne", async () => {
   const e = await creerEtudiant();
   const c1 = await creerCours({ titre: "A" });
   const c2 = await creerCours({ titre: "B" });
@@ -354,7 +357,7 @@ test("GET /etudiants/:id/moyenne calcule la moyenne", async () => {
   await noter(e.id, c1.id, 10);
   await noter(e.id, c2.id, 14);
 
-  const res = await request(app).get(`/etudiants/${e.id}/moyenne`);
+  const res = await request(app).get(`/api/etudiants/${e.id}/moyenne`);
   assert.equal(res.status, 200);
   assert.deepEqual(res.body, { etudiant_id: e.id, nombre: 2, moyenne: 12 });
 });
